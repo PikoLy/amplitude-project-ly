@@ -13,42 +13,78 @@ load_dotenv()
 api_key = os.getenv("AMP_API_KEY")
 secret_key = os.getenv("AMP_SECRET_KEY")
 
+#set up logging
+timestamp = datetime.now().strftime('%Y-%m-%d %H-%M-%S')
+log_dir ='logs'
+os.makedirs(log_dir, exist_ok =True)
+log_filename = f'{log_dir}/{timestamp}.log'
+
+logging.basicConfig(
+    filename=log_filename,
+    format= '%(asctime)s - %(levelname)s - %(message)s',
+    level = logging.INFO
+)
+
+logger = logging.getLogger()
+logger.info('Logger successfully initialized')
+
 # set up variables and parameters
 # using EU data residencsy 
 url='https://analytics.eu.amplitude.com/api/2/export'
-timestamp= datetime.now().strftime('%Y-%m-%d %H-%M-%S')
-log_dir='logs'
-data_dir='data'
-max_retry=5
-attempt=0
-delay=0
+#creating a data directory and error handling, naming the folder data
+data_dir = 'data'
+#creating the directory/folder
+os.makedirs('data', exist_ok=True)
+# creating timestamp for filename and format datetime as a string
+
+zip_filename = f'{data_dir}/{timestamp}.zip'
+max_retry = 5
+attempt = 0
+delay = 10
+
+# parameter for api
 yesterday = datetime.now(timezone.utc) - timedelta(days=1)
 start_str = yesterday.strftime("%Y%m%dT00")
 end_str = yesterday.strftime("%Y%m%dT23")
 params = {
-    "start":start,
-    "end":end
+    "start":start_str,
+    "end":end_str
 }
 
-logger = logging.getLogger()
-logger.info('Logger sucessfully initialized')
 
-# create destination folders and filenames
-os.makedirs(log_dir, exist_ok=True)
-log_filename= f'{log_dir}/{timestamp}'
-os.makedirs(data_dir,exist_ok=True)
-data_filename= f'{data_dir}/{timestamp}.json'
 
-# set up logging
-logging.basicConfig(
-    filename=log_filename,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    level=logging.INFO
-)
 
 # create while loop to save zip/json
-response = requests.get(url, params=params, auth=(api_key, secret_key))
-status = response.status
+while attempt < max_retry:
+    response = requests.get(url, params=params, auth=(api_key, secret_key), timeout=60)
+    status = response.status_code
+    data = response.content
+    if len(data) > 1:
+            try:
+                #save our data locally
+                zip_path = os.path.join(data_dir, f"{timestamp}.zip")
+                with open(zip_path, "wb") as file:
+                    file.write(data)
+                print('yay🥳')
+                logger.info(f'File {zip_filename} was successfully saved')
+            except Exception as e:
+                logger.error(f'An error occured: {e}')
+                #stop the loop
+                break
+    else:
+                logger.error('No data returned')
+                break
+    if status <=100 or status >=500:
+        #retry but after delay
+        time.sleep(delay)
+        print('retrying')
+        logger.info(f'Status code {status}. Retrying. This was attempt {attempt}')
+        attempt+=1
+    else:
+        print('fix something')
+        print(status)
+        logger.error(f'Error. Status code {status}. Fix it')
+        break
 
 # save the file locally
 
