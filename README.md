@@ -13,7 +13,7 @@
     *.csv
     *.zip
 
-# create extract.py
+## create extract.py
 
 # import packages
 
@@ -24,6 +24,9 @@
     from datetime import datetime (only that module)
     time (for sleep function and delay logic)
     logging
+    from dotenv import load_dotenv
+
+# load and read env
 
 # create variables
 
@@ -33,12 +36,19 @@
     filename
     log_name
     log_directory
-    start_date
-    end_date
     max_retry
     delay
     attempt
     response -> API call
+
+# create parameters
+
+    start
+    end
+
+# configure logging
+
+# create destination folders and filenames
 
 # create status messsages
 
