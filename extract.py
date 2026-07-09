@@ -58,34 +58,33 @@ params = {
 while attempt < max_retry:
     response = requests.get(url, params=params, auth=(api_key, secret_key), timeout=60)
     status = response.status_code
-    data = response.content
-    if len(data) > 1:
-            try:
-                #save our data locally
-                zip_path = os.path.join(data_dir, f"{timestamp}.zip")
-                with open(zip_path, "wb") as file:
-                    file.write(data)
-                print('yay🥳')
-                logger.info(f'File {zip_filename} was successfully saved')
-            except Exception as e:
-                logger.error(f'An error occured: {e}')
-                #stop the loop
+    if 200 <=status < 300:
+        data = response.content
+        
+        if len(data) > 1:
+                try:
+                    #save our data locally
+                    zip_path = os.path.join(data_dir, f"{timestamp}.zip")
+                    with open(zip_path, "wb") as file:
+                        file.write(data)
+                    print('yay🥳')
+                    logger.info(f'File {zip_filename} was successfully saved')
+                except Exception as e:
+                    logger.error(f'An error occured: {e}')
+                    #stop the loop
                 break
+        else:
+                    logger.error('No data returned')
+                    break
+    elif status <=100 or status >=500:
+            #retry but after delay
+            time.sleep(delay)
+            print('retrying')
+            logger.info(f'Status code {status}. Retrying. This was attempt {attempt}')
+            attempt+=1
     else:
-                logger.error('No data returned')
-                break
-    if status <=100 or status >=500:
-        #retry but after delay
-        time.sleep(delay)
-        print('retrying')
-        logger.info(f'Status code {status}. Retrying. This was attempt {attempt}')
-        attempt+=1
-    else:
-        print('fix something')
-        print(status)
-        logger.error(f'Error. Status code {status}. Fix it')
-        break
+            print('fix something')
+            print(status)
+            logger.error(f'Error. Status code {status}. Fix it')
+            break
 
-# save the file locally
-
-# create error messages
