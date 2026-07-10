@@ -1,6 +1,8 @@
 # data
 *.json
 data/
+json/
+staging/
 *.csv
 logs/
 
