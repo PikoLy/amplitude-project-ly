@@ -13,7 +13,9 @@
 
    - Call Amplitude export API for yesterday's data
    - Use retry logic if the request fails
-   - If successful, save the response as a .zip file in data/
+   - FINAL STEP: save the response as a .zip file in data/
+
+# BONUS
 
 3. STAGE THE FILES
 
@@ -43,7 +45,91 @@ data/
 ├── json/ -> final JSON files only
 └── staging/ -> temporary extraction folder, removed or left empty
 
-# TECHNICAL STEPS
+## ASCII DIAGRAMM
+
++-------------------+
+|  Local machine    |
+|  your script      |
++---------+---------+
+          |
+          | 1. Load API keys
+          |    from .env
+          v
++-------------------+
+|  Configuration    |
+|  logging +        |
+|   testing env     |
++---------+---------+
+          |
+          | 2. Create folders
+          |    logs/
+          |    data/
+          v
++-------------------+
+|  Local machine    |
+|  ready to run     |
++---------+---------+
+          |
+          | 3. Send GET request
+          |    to Amplitude Export API
+          |    for yesterday's data
+          v
++-------------------+
+|  Amplitude Export |
+|  API              |
++---------+---------+
+          |
+          | 4. Retry failed requests
+          |    until success or max_try
+          v
++-------------------+
+|  Response         |
+|  ZIP archive      |
+|  of hourly files  |
++---------+---------+
+          |
+          | 5. Download ZIP
+          |    save as timestamped file
+          v
++-------------------+
+|  Local machine    |
+|  data folder saves|
+|  raw .zip file    |
++---------+---------+
+          |
+          | 6. Unzip archive
+          |    into staging/
+          v
++-------------------+
+|  Staging area     |
+|  nested files     |
++---------+---------+
+          |
+          | 7. Find .gz files
+          |    recursively
+          v
++-------------------+
+|  GZIP files       |
+|  hourly JSON      |
++---------+---------+
+          |
+          | 8. Decompress .gz
+          |    save as .json
+          v
++-------------------+
+|  Final JSON files |
+|  data/json/       |
++---------+---------+
+          |
+          | 9. Delete temp files
+          |    remove .gz and .zip
+          v
++-------------------+
+|  Clean output     |
+|  JSON only        |
++-------------------+
+
+# TECHNICAL STEPS (describing plan in more detail)
 
 1. pip install
 
@@ -54,17 +140,16 @@ data/
 
    data/
    logs/
+   *.zip
+
    stage/
    json/
    *.json
-   *.csv
-   *.zip
    *.gzip
 
 ## create extract.py
 
 # import packages
-
     requests
     json
     zipfile
@@ -81,7 +166,6 @@ data/
 # load and read env
 
 # create variables
-
     url
     data_directory
     timestamp
@@ -91,105 +175,27 @@ data/
     max_retry
     delay
     attempt
-    response -> API call
+    response
 
 # create parameters for API
-
+    yesterday
     start
     end
 
 # configure logging
+    Level: Info to verify that my code API call is working
 
 # create destination folders and filenames
+    data/
+    logs/
+    staging/
+    json/
 
 # create status messsages
-
     'File {filename} sucessfully saved'
     'An error occured'
     'Status code {status}. Retrying. This was attempt {attempt}'
     'Fix something'
     'Error. Status code {status}. Fix it'
 
-# ASCII DIAGRAMM
 
-+-------------------+
-| Local machine |
-| your script |
-+---------+---------+
-|
-| 1. Load API keys
-| from .env
-v
-+-------------------+
-| Configuration |
-| logging + |
-| testing env| |
-+---------+---------+
-|
-| 2. Create folders
-| logs/
-| data/
-v
-+-------------------+
-| Local machine |
-| ready to run |
-+---------+---------+
-|
-| 3. Send GET request
-| to Amplitude Export API
-| for yesterday's data
-v
-+-------------------+
-| Amplitude Export |
-| API |
-+---------+---------+
-|
-| 4. Retry failed requests
-| until success or limit
-v
-+-------------------+
-| Response |
-| |
-| |
-+---------+---------+
-|
-| 5. Download ZIP
-| save as timestamped file
-v
-+-------------------+
-| Local machine |
-| data/ folder |
-| raw .zip file |
-+---------+---------+
-|
-| 6. Unzip archive
-| into staging/
-v
-+-------------------+
-| Staging area |
-| nested files |
-+---------+---------+
-|
-| 7. Find .gz files
-| recursively
-v
-+-------------------+
-| GZIP files |
-| hourly JSON |
-+---------+---------+
-|
-| 8. Decompress .gz
-| save as .json
-v
-+-------------------+
-| Final JSON files |
-| data/json/ |
-+---------+---------+
-|
-| 9. Delete temp files
-| remove .gz and .zip
-v
-+-------------------+
-| Clean output |
-| JSON only |
-+-------------------+

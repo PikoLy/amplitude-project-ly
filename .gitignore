@@ -5,6 +5,7 @@ json/
 staging/
 *.csv
 logs/
+*.prettierignore
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
