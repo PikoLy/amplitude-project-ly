@@ -7,7 +7,7 @@
    - Create data/ folder
    - Build timestamped filenames for data output and logs
    - test reading .env
-   - exclude data in
+   - exclude data in .gitignore
 
 2. DOWNLOAD EXPORT
 
