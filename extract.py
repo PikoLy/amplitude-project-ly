@@ -7,6 +7,10 @@ import time
 import logging
 import zipfile
 from dotenv import load_dotenv
+from pathlib import Path
+import zipfile
+import gzip
+import shutil
 
 # load and read env file
 load_dotenv()
@@ -87,4 +91,25 @@ while attempt < max_retry:
             print(status)
             logger.error(f'Error. Status code {status}. Fix it')
             break
+    
+# unpack zip 
+# creating folder for unpacking and folder for final jsons
+stage_dir = "data/staging"
+json_dir = "data/json"
+os.makedirs(stage_dir, exist_ok=True)
+os.makedirs(json_dir, exist_ok=True)
+
+# read zip file and save in stage folder
+with zipfile.ZipFile(zip_path, "r") as zf:
+    zf.extractall(stage_dir)
+
+# search for any file that ends with .gz in stage folder even if nested
+for gz_file in stage_dir.rglob("*.gz"):
+    out_path = json_dir / gz_file.name[:-3]
+    with gzip.open(gz_file, "rb") as f_in, open(out_path, "wb") as f_out:
+        shutil.copyfileobj(f_in, f_out)
+    # delete original gz file    
+    gz_file.unlink()
+
+zip_path.unlink()
 
