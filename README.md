@@ -47,87 +47,88 @@ data/
 
 ## ASCII DIAGRAMM
 
+"""
 +-------------------+
-|  Local machine    |
-|  your script      |
+| Local machine |
+| your script |
 +---------+---------+
-          |
-          | 1. Load API keys
-          |    from .env
-          v
+|
+| 1. Load API keys
+| from .env
+v
 +-------------------+
-|  Configuration    |
-|  logging +        |
-|   testing env     |
+| Configuration |
+| logging + |
+| testing env |
 +---------+---------+
-          |
-          | 2. Create folders
-          |    logs/
-          |    data/
-          v
+|
+| 2. Create folders
+| logs/
+| data/
+v
 +-------------------+
-|  Local machine    |
-|  ready to run     |
+| Local machine |
+| ready to run |
 +---------+---------+
-          |
-          | 3. Send GET request
-          |    to Amplitude Export API
-          |    for yesterday's data
-          v
+|
+| 3. Send GET request
+| to Amplitude Export API
+| for yesterday's data
+v
 +-------------------+
-|  Amplitude Export |
-|  API              |
+| Amplitude Export |
+| API |
 +---------+---------+
-          |
-          | 4. Retry failed requests
-          |    until success or max_try
-          v
+|
+| 4. Retry failed requests
+| until success or max_try
+v
 +-------------------+
-|  Response         |
-|  ZIP archive      |
-|  of hourly files  |
+| Response |
+| ZIP archive |
+| of hourly files |
 +---------+---------+
-          |
-          | 5. Download ZIP
-          |    save as timestamped file
-          v
+|
+| 5. Download ZIP
+| save as timestamped file
+v
 +-------------------+
-|  Local machine    |
-|  data folder saves|
-|  raw .zip file    |
+| Local machine |
+| data folder saves|
+| raw .zip file |
 +---------+---------+
-          |
-          | 6. Unzip archive
-          |    into staging/
-          v
+|
+| 6. Unzip archive
+| into staging/
+v
 +-------------------+
-|  Staging area     |
-|  nested files     |
+| Staging area |
+| nested files |
 +---------+---------+
-          |
-          | 7. Find .gz files
-          |    recursively
-          v
+|
+| 7. Find .gz files
+| recursively
+v
 +-------------------+
-|  GZIP files       |
-|  hourly JSON      |
+| GZIP files |
+| hourly JSON |
 +---------+---------+
-          |
-          | 8. Decompress .gz
-          |    save as .json
-          v
+|
+| 8. Decompress .gz
+| save as .json
+v
 +-------------------+
-|  Final JSON files |
-|  data/json/       |
+| Final JSON files |
+| data/json/ |
 +---------+---------+
-          |
-          | 9. Delete temp files
-          |    remove .gz and .zip
-          v
+|
+| 9. Delete temp files
+| remove .gz and .zip
+v
 +-------------------+
-|  Clean output     |
-|  JSON only        |
-+-------------------+
+| Clean output |
+| JSON only |
++-------------------+"""
 
 # TECHNICAL STEPS (describing plan in more detail)
 
@@ -140,16 +141,17 @@ data/
 
    data/
    logs/
-   *.zip
+   \*.zip
 
    stage/
    json/
-   *.json
-   *.gzip
+   _.json
+   _.gzip
 
 ## create extract.py
 
 # import packages
+
     requests
     json
     zipfile
@@ -166,6 +168,7 @@ data/
 # load and read env
 
 # create variables
+
     url
     data_directory
     timestamp
@@ -178,24 +181,26 @@ data/
     response
 
 # create parameters for API
+
     yesterday
     start
     end
 
 # configure logging
+
     Level: Info to verify that my code API call is working
 
 # create destination folders and filenames
+
     data/
     logs/
     staging/
     json/
 
 # create status messsages
+
     'File {filename} sucessfully saved'
     'An error occured'
     'Status code {status}. Retrying. This was attempt {attempt}'
     'Fix something'
     'Error. Status code {status}. Fix it'
-
-
