@@ -135,7 +135,7 @@ for root, _, files in os.walk(day_path):
 
 
 # Delete the temporary directory
-shutil.rmtree(temp_dir)git add
+shutil.rmtree(temp_dir)
 os.remove(zip_filename)
 
 print("All files extracted to the 'data' directory!")
