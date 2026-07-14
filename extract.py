@@ -34,13 +34,7 @@ logging.basicConfig(
     handlers=handlers
 )
 
-"""
-logging.basicConfig(
-    filename=log_filename,
-    format= '%(asctime)s - %(levelname)s - %(message)s',
-    level = logging.INFO
-)
-"""
+
 logger = logging.getLogger()
 logger.info('Logger successfully initialized')
 
