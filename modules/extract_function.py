@@ -13,7 +13,8 @@ import tempfile
 
 logger = logging.getLogger(__name__)
 
-def extract_to_json(url:str, data_dir:str, timestamp:str, max_retry:int, delay:int):
+
+def extract_to_json(url:str, data_dir:str, timestamp:str,amp_api_key:str, amp_secret_key:str, max_retry:int, delay:int):
     """
     Extract data from Amplitude's Export API for a given date range.
 
@@ -46,7 +47,7 @@ def extract_to_json(url:str, data_dir:str, timestamp:str, max_retry:int, delay:i
 
     # create while loop to save zip/json
     while attempt < max_retry:
-        response = requests.get(url, params=params, auth=(api_key, secret_key), timeout=60)
+        response = requests.get(url, params=params, auth=(amp_api_key, amp_secret_key), timeout=60)
         status = response.status_code
         if 200 <=status < 300:
             data = response.content

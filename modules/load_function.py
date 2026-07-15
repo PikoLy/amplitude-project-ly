@@ -8,7 +8,7 @@ import logging
 #so the function doesn't get upset
 logger = logging.getLogger(__name__)
 
-def load_to_s3(bucket_name, aws_access_key,aws_secret_key,data_dir):
+def load_to_s3(AWS_ACCESS_KEY:str, AWS_SECRET_ACCESS_KEY:str, AWS_BUCKET_NAME:str, data_dir:str):
     # Create S3 Client using AWS Credentials
     s3_client = boto3.client(
     "s3",
